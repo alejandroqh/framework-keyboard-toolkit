@@ -101,8 +101,8 @@ Everything else goes through the same script:
 | `/usr/local/sbin/framework-keyboard-toolkit` | the service (Python, stdlib only) |
 | `/etc/systemd/system/framework-keyboard-toolkit.service` | systemd unit (unprivileged, sandboxed) |
 | `/etc/framework-keyboard-toolkit.conf` | configuration |
-| `/etc/udev/rules.d/90-framework-keyboard-toolkit.rules` | gives group `fw-kbd-toolkit` access to the modules' VIA interface |
-| `/etc/udev/rules.d/90-framework-keyboard-toolkit-numlock.rules` | gives that group access to `/dev/uinput`; only installed with `numlock = yes` |
+| `/usr/local/lib/udev/rules.d/90-framework-keyboard-toolkit.rules` | gives group `fw-kbd-toolkit` access to the modules' VIA interface |
+| `/usr/local/lib/udev/rules.d/90-framework-keyboard-toolkit-numlock.rules` | gives that group access to `/dev/uinput`; only installed with `numlock = yes` |
 | `/etc/sysusers.d/framework-keyboard-toolkit.conf` | creates that group |
 
 Only with `indicator = yes`:

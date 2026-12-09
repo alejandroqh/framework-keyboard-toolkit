@@ -7,8 +7,12 @@ set -euo pipefail
 NAME=framework-keyboard-toolkit
 BIN=/usr/local/sbin/$NAME
 UNIT=/etc/systemd/system/$NAME.service
-RULE=/etc/udev/rules.d/90-$NAME.rules
-RULE_NUMLOCK=/etc/udev/rules.d/90-$NAME-numlock.rules
+# Not /etc/udev/rules.d: dracut copies that into the initramfs, where the group
+# does not exist yet, so udev logs "Failed to resolve group" on every boot.
+RULE=/usr/local/lib/udev/rules.d/90-$NAME.rules
+RULE_NUMLOCK=/usr/local/lib/udev/rules.d/90-$NAME-numlock.rules
+# Where older installs put those two; removed on install and uninstall.
+OLD_RULES=(/etc/udev/rules.d/90-$NAME.rules /etc/udev/rules.d/90-$NAME-numlock.rules)
 SYSUSERS=/etc/sysusers.d/$NAME.conf
 CONF=/etc/$NAME.conf
 GROUP=fw-kbd-toolkit
@@ -206,6 +210,7 @@ release_led() {
 setup_access() {
     local node
     info "Granting group $GROUP access to the modules (udev rule)"
+    rm -f "${OLD_RULES[@]}"
     install -D -m 0644 "$SRC_DIR/packaging/sysusers.conf" "$SYSUSERS"
     install -D -m 0644 "$SRC_DIR/packaging/90-$NAME.rules" "$RULE"
     if [[ $(conf_get numlock) == yes ]]; then
@@ -312,7 +317,7 @@ cmd_apply() {
 cmd_uninstall() {
     info "Stopping and disabling $NAME"
     systemctl disable --now "$NAME.service" 2>/dev/null || true
-    rm -f "$BIN" "$UNIT" "$RULE" "$RULE_NUMLOCK" "$SYSUSERS" "$CONF"
+    rm -f "$BIN" "$UNIT" "$RULE" "$RULE_NUMLOCK" "${OLD_RULES[@]}" "$SYSUSERS" "$CONF"
     release_led
     systemctl daemon-reload
     retrigger || true
